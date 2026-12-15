@@ -1,0 +1,95 @@
+# ==============================================================================
+# .gitignore — Dapur Remaja (dapurremaja.id)
+# Mengabaikan file rahasia, artefak build serverless, cache lokal, serta
+# dokumen catatan strategi/SOP internal yang TIDAK BOLEH ikut di-deploy.
+# ==============================================================================
+
+# 1. Dependencies & Package Managers
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.pnpm-debug.log*
+
+# 2. Next.js & Serverless Build / Deployment Artifacts
+/.next/
+/out/
+/build/
+/dist/
+/.vercel/
+/.open-next/
+/.netlify/
+/.serverless/
+/.turbo/
+next-env.d.ts
+
+# 3. Environment Variables, Keys & Secrets (WAJIB RAHASIA)
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+.env*.local
+*.pem
+*.key
+*.cert
+*.crt
+
+# 4. Dokumen Strategi Internal, SOP Anti-Scam & Catatan Awal (JANGAN DI-DEPLOY)
+# Catatan: Rubrik skor anti-scam, strategi keyword SEO, dan SOP legal internal
+# sengaja tidak di-deploy/dipublikasikan agar tidak dibaca scammer/kompetitor.
+KALENDER_MOMENTUM_TRAFIK_2027.txt
+SOP_VERIFIKASI_AI_DAN_ANTISCAM.txt
+CHECKLIST_PEMULIHAN_BRAND_DAN_PELUNCURAN.txt
+POLA_PROGRAMMATIC_SEO_DAN_KEYWORDS.txt
+*.local.txt
+*.draft.txt
+*.notes.txt
+/notes/
+/scratch/
+/internal/
+/prompts-draft/
+
+# 5. Data Mentah Scraping, Backup Database & File Sementara AI
+/raw-data/
+/raw-scrapes/
+/tmp/
+/temp/
+*.sql
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*.jsonl
+
+# 6. Testing, Logs & TypeScript Build Info
+/coverage/
+/playwright-report/
+/.playwright-mcp/
+/test-results/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+*.tsbuildinfo
+
+# 7. Sistem Operasi & Editor / IDE Lokal
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db
+/.idea/
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/settings.json
+.vercel
