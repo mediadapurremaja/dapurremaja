@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { PWAInstallProvider } from "@/components/pwa/PWAInstallProvider";
@@ -185,6 +186,27 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
         />
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script id="google-analytics-init" strategy="afterInteractive">
+              {`
+                if (["dapurremaja.id", "www.dapurremaja.id"].includes(window.location.hostname)) {
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){window.dataLayer.push(arguments);}
+                  gtag("js", new Date());
+                  gtag("config", "G-KYRBL7ZTJB", {
+                    allow_google_signals: false,
+                    allow_ad_personalization_signals: false
+                  });
+                }
+              `}
+            </Script>
+            <Script
+              src="https://www.googletagmanager.com/gtag/js?id=G-KYRBL7ZTJB"
+              strategy="afterInteractive"
+            />
+          </>
+        )}
         <PWAInstallProvider>{children}</PWAInstallProvider>
       </body>
     </html>
