@@ -43,10 +43,12 @@ export function ExploreSearchClient({
       if (!cleaned) return;
       setLoading(true);
       setError(null);
-    setFormat("Semua");
+      setFormat(onlyShorts ? "Pendek" : "Semua");
       setAiNote(null);
-      setActiveQuery(cleaned);
-      window.history.replaceState(null, "", "/jelajah?q=" + encodeURIComponent(cleaned));
+      if (!onlyShorts) {
+        setActiveQuery(cleaned);
+        window.history.replaceState(null, "", "/jelajah?q=" + encodeURIComponent(cleaned));
+      }
 
       try {
         const res = await fetch(
@@ -63,7 +65,12 @@ export function ExploreSearchClient({
           setError(data.error || "Gagal mencari video YouTube.");
           return;
         }
-        setVideos(Array.isArray(data.videos) ? data.videos : []);
+        const found = Array.isArray(data.videos) ? data.videos : [];
+        if (onlyShorts) {
+          setVideos(previous => [...previous.filter(v => !found.some(item => item.youtubeId === v.youtubeId)), ...found]);
+        } else {
+          setVideos(found);
+        }
       } catch {
         setError("Koneksi terganggu. Coba cari lagi ya.");
       } finally {
@@ -121,7 +128,7 @@ export function ExploreSearchClient({
           </div>
           <form role="search" onSubmit={e=>{e.preventDefault();if(!pending) void runSearch(query,false);}}
             className="flex items-center gap-1 rounded-2xl bg-[#191922] p-1.5 ring-1 ring-white/15 focus-within:ring-[#25f4ee]">
-            <input type="search" aria-label="Cari video" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari video, musik, podcast…" maxLength={140}
+            <input type="search" aria-label="Cari video" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari video atau podcast" maxLength={140}
               className="min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-zinc-400 sm:px-4"/>
             <button type="button" disabled={!query.trim()||pending} onClick={()=>void runAiMoodSearch(query)} aria-label="Cari sesuai suasana dengan DR AI" title="DR AI" className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl text-[#65fff4] hover:bg-white/10 disabled:text-zinc-400"><Sparkles size={19}/><span className="hidden pr-2 text-sm font-bold sm:inline">DR AI</span></button>
             <button disabled={pending||!query.trim()} aria-label="Cari" className="grid h-11 w-14 place-items-center rounded-xl bg-[#fe315e] text-white transition active:scale-95 disabled:opacity-60"><Search size={21}/></button>
@@ -129,7 +136,14 @@ export function ExploreSearchClient({
           <div className="my-6 flex flex-wrap items-center justify-between gap-3">
             <h2 aria-live="polite" className="max-w-full truncate text-lg font-bold">{pending?"Mencari…":aiNote?.title || (activeQuery ? "Hasil untuk “"+activeQuery+"”" : "Pilihan hari ini")}</h2>
             <div className="flex gap-1 rounded-full bg-white/5 p-1">
-              {["Semua","Panjang","Pendek"].map(f=><button key={f} aria-pressed={format===f} onClick={()=>setFormat(f)} className="min-h-11 rounded-full px-4 text-xs font-bold text-zinc-300 transition aria-pressed:bg-white aria-pressed:text-zinc-950">{f}</button>)}
+              {["Semua","Panjang","Pendek"].map(f=><button key={f} aria-pressed={format===f} disabled={pending} onClick={()=>{
+                setError(null);
+                if(f==="Pendek" && !aiNote && !videos.some(v=>v.isShort)){
+                  void runSearch(activeQuery || "hiburan Indonesia",true);
+                } else {
+                  setFormat(f);
+                }
+              }} className="min-h-11 rounded-full px-4 text-xs font-bold text-zinc-300 transition aria-pressed:bg-white aria-pressed:text-zinc-950">{f}</button>)}
             </div>
           </div>
           {aiNote && <p className="mb-6 text-sm text-zinc-300">{aiNote.reply}</p>}
@@ -141,7 +155,7 @@ export function ExploreSearchClient({
                 <button key={v.youtubeId} onClick={()=>setModalIndex(i)} className="group min-w-0 self-start text-left">
                   <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/10">
                     <img src={"https://i.ytimg.com/vi/"+v.youtubeId+"/hqdefault.jpg"} alt="" loading={i<4?"eager":"lazy"} className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"/>
-                    <span className="absolute right-2 bottom-2 rounded-md bg-black/85 px-2 py-1 text-xs font-bold tabular-nums">{v.isShort?"Pendek":v.durationText || "Video"}</span>
+                    <span className="absolute right-2 bottom-2 rounded-md bg-black/85 px-2 py-1 text-xs font-bold tabular-nums">{v.isShort?"Pendek":v.durationText?.replaceAll(".",":") || "Video"}</span>
                   </div>
                   <h3 className="mt-3 line-clamp-2 text-base leading-snug font-bold group-hover:text-[#65fff4]">{v.title}</h3>
                   <p className="mt-1.5 truncate text-sm text-zinc-400">{v.channelName} · YouTube</p>
