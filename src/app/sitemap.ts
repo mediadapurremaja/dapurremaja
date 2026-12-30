@@ -1,3 +1,4 @@
+import { stories } from "@/lib/original";
 import type { MetadataRoute } from "next";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
@@ -22,6 +23,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     : [];
 
   const staticRoutes: MetadataRoute.Sitemap = [
+    ...["/original", ...stories.map(s => "/original/"+s.slug)].map(path => ({
+      url: SITE_URL + path, priority: 0.9
+    })),
     { url: `${SITE_URL}`, lastModified: now, changeFrequency: "hourly", priority: 1.0 },
     { url: `${SITE_URL}/jelajah`, lastModified: now, changeFrequency: "hourly", priority: 0.95 },
     { url: `${SITE_URL}/tentang`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },

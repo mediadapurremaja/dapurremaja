@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { DrLogo } from "@/components/ui/DrLogo";
 import { usePWAInstallContext } from "@/components/pwa/PWAInstallProvider";
-import { VIDEO_CATEGORIES, type YouTubeVideoItem } from "@/lib/youtube";
+import { type YouTubeVideoItem } from "@/lib/youtube";
 import { getInitials } from "@/components/tiktok/formatters";
 import { GoogleLoginPopup } from "@/components/tiktok/GoogleLoginPopup";
 
@@ -281,23 +281,7 @@ export function TikTokNavShell({
             </Link>
           </nav>
 
-          {/* Vibe Shortcuts */}
-          <div className="border-t border-white/[0.07] pt-4">
-            <p className="mb-2.5 px-2 text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-              Vibe Populer
-            </p>
-            <div className="flex flex-wrap gap-1.5 px-1">
-              {VIDEO_CATEGORIES.slice(1).map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/?cat=${cat.id}`}
-                  className="rounded-full bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-300 ring-1 ring-white/[0.08] transition hover:bg-white/10 hover:text-white"
-                >
-                  {cat.emoji} {cat.label}
-                </Link>
-              ))}
-            </div>
-          </div>
+          <Link href="/original" className="flex min-h-14 items-center justify-between rounded-2xl bg-gradient-to-r from-rose-950 to-purple-950 px-4 text-sm font-extrabold text-white ring-1 ring-white/10 hover:brightness-125">DR Original <span>↗</span></Link>
         </div>
 
         {/* User Account Card / Google Login + PWA Install */}

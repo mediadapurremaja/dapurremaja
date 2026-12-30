@@ -38,11 +38,11 @@ export default function TentangPage() {
             </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-            <strong>dapurremaja.id</strong> adalah platform hiburan video pendek
-            dan YouTube Shorts bergaya TikTok yang dikelola resmi oleh{" "}
+            <strong>dapurremaja.id</strong> adalah ruang untuk menemukan video pendek, video panjang,
+            dan tulisan tentang budaya anak muda yang dikelola resmi oleh{" "}
             <strong>Dapur Remaja</strong>. Pengguna bisa swipe cepat, mencari
             video YouTube, menyimpan favorit, berkomentar, dan mengikuti kreator
-            favorit — semuanya ringan dan ramah koneksi 3G.
+            favorit. Baca juga <a className="font-bold underline" href="/original">DR Original</a> untuk latihan membuat karya sendiri. Video yang disematkan berasal dari YouTube dan kreditnya tetap milik kreator masing-masing.
           </p>
         </header>
 

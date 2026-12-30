@@ -63,7 +63,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoListJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoListJsonLd).replace(/</g, "\\u003c") }}
       />
       {/* Semantic crawlable brand & hub links for Search Engines & Screen Readers */}
       <div className="sr-only">
@@ -74,6 +74,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </p>
         <nav aria-label="Peta Navigasi Dapur Remaja">
           <Link href="/jelajah">Jelajah Video YouTube DR</Link>
+          <Link href="/original">DR Original</Link>
           <Link href="/tentang">Tentang Dapur Remaja</Link>
           <Link href="/resmi">Portal Resmi DR</Link>
           {initialVideos.slice(0, 12).map((v) => (

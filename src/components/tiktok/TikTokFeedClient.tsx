@@ -85,13 +85,13 @@ export function TikTokFeedClient({
 }: TikTokFeedClientProps) {
   const router = useRouter();
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const categoryRailRef = useRef<HTMLDivElement | null>(null);
-  const chipDragRef = useRef<{
-    active: boolean;
-    startX: number;
-    startScrollLeft: number;
-    moved: boolean;
-  }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+  const topics = useRef<HTMLDialogElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  function openTopics() {
+    topics.current?.showModal();
+    setChoosing(true);
+  }
   const slideRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const playerHandlesRef = useRef<Map<number, YouTubeTikTokPlayerHandle>>(
     new Map()
@@ -120,7 +120,7 @@ export function TikTokFeedClient({
     showLogin?: boolean;
   } | null>(null);
 
-  // Pure video feed items — AdSense Auto Ads (loaded in layout.tsx) handles ads automatically without fake/empty ad slides
+  // Keep video playback free of ad overlays.
   const feedItems = useMemo<FeedSlideItem[]>(
     () =>
       videos.map((video, videoIdx) => ({
@@ -158,57 +158,6 @@ export function TikTokFeedClient({
     };
   }, []);
 
-  // Enable smooth horizontal mouse-wheel sliding on the category chip bar (Desktop Web)
-  useEffect(() => {
-    const rail = categoryRailRef.current;
-    if (!rail) return;
-    const onWheel = (e: WheelEvent) => {
-      if (rail.scrollWidth <= rail.clientWidth) return;
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
-        rail.scrollLeft += e.deltaY;
-      }
-    };
-    rail.addEventListener("wheel", onWheel, { passive: false });
-    return () => rail.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const handleChipRailPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    const rail = categoryRailRef.current;
-    if (!rail) return;
-    chipDragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startScrollLeft: rail.scrollLeft,
-      moved: false,
-    };
-  };
-
-  const handleChipRailPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!chipDragRef.current.active) return;
-    const rail = categoryRailRef.current;
-    if (!rail) return;
-    const dx = e.clientX - chipDragRef.current.startX;
-    if (Math.abs(dx) > 4) {
-      chipDragRef.current.moved = true;
-    }
-    if (chipDragRef.current.moved) {
-      rail.scrollLeft = chipDragRef.current.startScrollLeft - dx;
-    }
-  };
-
-  const handleChipRailPointerEnd = () => {
-    chipDragRef.current.active = false;
-  };
-
-  const handleChipRailClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (chipDragRef.current.moved) {
-      e.preventDefault();
-      e.stopPropagation();
-      chipDragRef.current.moved = false;
-    }
-  };
 
   // Ensure fullscreen state always resets cleanly when switching slides
   useEffect(() => {
@@ -343,6 +292,7 @@ export function TikTokFeedClient({
   // Keyboard shortcuts (Up/Down/M/L/C)
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (topics.current?.open) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -506,20 +456,27 @@ export function TikTokFeedClient({
         {/* Top Floating Overlay: Tabs + Search + Category Mood Pills */}
         <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-4">
           <div className="pointer-events-auto flex w-full max-w-2xl items-center justify-between gap-2">
-            {/* Mobile Brand Pill (DR + DrLogo) */}
-            <Link
-              href="/"
-              className="flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1.5 ring-1 ring-white/15 lg:hidden"
-            >
-              <DrLogo size={20} />
-            </Link>
-
+            <button type="button" aria-label="DR • Pilih topik" aria-haspopup="dialog"
+              aria-expanded={choosing} onClick={openTopics}
+              onTouchStart={e => {
+                const finger = e.touches[0];
+                swipe.current = finger ? { x: finger.clientX, y: finger.clientY } : null;
+              }}
+              onTouchEnd={e => {
+                const start = swipe.current, finger = e.changedTouches[0];
+                if (start && finger && Math.abs(finger.clientX-start.x)>30 && Math.abs(finger.clientY-start.y)<24) openTopics();
+                swipe.current = null;
+              }}
+              className="relative grid size-11 shrink-0 touch-pan-y place-items-center rounded-full bg-zinc-950/85 ring-1 ring-white/30 active:scale-95">
+              <DrLogo size={30} />
+              <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-[#25F4EE] ring-2 ring-zinc-950"/>
+            </button>
             {/* Center Tabs: Ikuti | Kamu */}
             <div className="mx-auto flex items-center gap-1 rounded-full bg-black/65 p-1 ring-1 ring-white/15">
               <button
                 type="button"
                 onClick={() => void switchFeed(category, "following")}
-                className={`min-h-[34px] rounded-full px-4 text-xs font-extrabold transition ${
+                className={`min-h-11 rounded-full px-3 text-xs font-extrabold transition ${
                   tab === "following"
                     ? "bg-white text-zinc-950 shadow-sm"
                     : "text-white/75 hover:text-white"
@@ -530,7 +487,7 @@ export function TikTokFeedClient({
               <button
                 type="button"
                 onClick={() => void switchFeed(category, "fyp")}
-                className={`min-h-[34px] rounded-full px-4 text-xs font-extrabold transition ${
+                className={`min-h-11 rounded-full px-3 text-xs font-extrabold transition ${
                   tab === "fyp"
                     ? "bg-gradient-to-r from-[#FE2C55] to-[#FF7828] text-white shadow-md"
                     : "text-white/75 hover:text-white"
@@ -546,7 +503,7 @@ export function TikTokFeedClient({
               onClick={handleToggleMute}
               aria-label={isMuted ? "Nyalakan suara" : "Bisukan suara"}
               aria-pressed={!isMuted}
-              className={`flex h-9 w-9 items-center justify-center rounded-full ring-1 transition active:scale-95 ${
+              className={`flex size-11 items-center justify-center rounded-full ring-1 transition active:scale-95 ${
                 isMuted
                   ? "bg-black/65 text-white/85 ring-white/15 hover:bg-black/80"
                   : "bg-black/75 text-[#25F4EE] ring-white/25 hover:bg-black/85"
@@ -564,55 +521,39 @@ export function TikTokFeedClient({
               type="button"
               onClick={() => router.push("/jelajah")}
               aria-label="Cari video YouTube"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white ring-1 ring-white/15 transition hover:bg-black/80 lg:hidden"
+              className="flex size-11 items-center justify-center rounded-full bg-black/65 text-white ring-1 ring-white/15 transition hover:bg-black/80 lg:hidden"
             >
               <Search className="h-4 w-4" />
             </button>
           </div>
-
-          {/* Horizontal Scrollable Mood Chips + DR AI Button (Touch swipe + Desktop mouse drag & wheel slide, zero clipping) */}
-          <div
-            ref={categoryRailRef}
-            onPointerDown={handleChipRailPointerDown}
-            onPointerMove={handleChipRailPointerMove}
-            onPointerUp={handleChipRailPointerEnd}
-            onPointerLeave={handleChipRailPointerEnd}
-            onPointerCancel={handleChipRailPointerEnd}
-            onClickCapture={handleChipRailClickCapture}
-            className="pointer-events-auto no-scrollbar flex w-full max-w-2xl cursor-grab touch-pan-x items-center gap-1.5 overflow-x-auto px-1 py-1.5 select-none active:cursor-grabbing"
-          >
-            <button
-              type="button"
-              onClick={() => setIsAiDrawerOpen(true)}
-              className="flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full bg-[#151822]/90 px-3 text-xs font-extrabold text-white ring-1 ring-[#25F4EE]/50 transition hover:brightness-110 active:scale-95"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#25F4EE]" />
-              <span>{aiPlaylistLabel ? `AI: ${aiPlaylistLabel}` : "DR AI"}</span>
-            </button>
-            {VIDEO_CATEGORIES.map((cat) => {
-              const active = category === cat.id && !aiPlaylistLabel;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setAiPlaylistLabel(null);
-                    void switchFeed(cat.id, "fyp");
-                  }}
-                  className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold transition active:scale-95 ${
-                    active
-                      ? `bg-gradient-to-r ${cat.accent} text-white ring-1 ring-white/30`
-                      : "bg-black/65 text-zinc-200 ring-1 ring-white/15 hover:bg-black/80"
-                  }`}
-                >
-                  <span>{cat.emoji}</span>
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
         </header>
-
+        <dialog ref={topics} aria-label="Pilihan topik" onClose={() => setChoosing(false)}
+          onClick={e => { if (e.target === e.currentTarget) topics.current?.close(); }}
+          className="dr-topics fixed inset-0 m-0 h-dvh max-h-none w-[min(88vw,370px)] max-w-none bg-[#101017] text-white backdrop:bg-black/65">
+          <div className="min-h-full bg-[radial-gradient(ellipse_at_top_left,#442039,transparent_45%)] p-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]"
+            onTouchStart={e => {const t=e.touches[0]; swipe.current=t?{x:t.clientX,y:t.clientY}:null;}}
+            onTouchEnd={e => {const t=e.changedTouches[0],s=swipe.current; if(t&&s&&s.x-t.clientX>55&&Math.abs(t.clientY-s.y)<35) topics.current?.close(); swipe.current=null;}}>
+            <div className="flex items-center justify-between">
+              <DrLogo size={42}/>
+              <button aria-label="Tutup topik" onClick={()=>topics.current?.close()} className="size-11 rounded-full bg-white/10 text-2xl">×</button>
+            </div>
+            <h2 className="mt-6 mb-4 text-2xl font-black tracking-tight">Lagi suka apa?</h2>
+            <div className="grid grid-cols-2 gap-2">
+              {VIDEO_CATEGORIES.map(cat => (
+                <button key={cat.id} aria-pressed={category===cat.id && !aiPlaylistLabel}
+                  onClick={()=>{topics.current?.close();setAiPlaylistLabel(null);void switchFeed(cat.id,"fyp");}}
+                  className="flex min-h-14 items-center gap-2 rounded-2xl bg-white/5 px-3 text-left text-xs font-bold ring-1 ring-white/10 transition hover:bg-white/10 active:scale-95 aria-pressed:bg-[#25F4EE]/15 aria-pressed:text-[#72fff9] aria-pressed:ring-[#25F4EE]">
+                  <span className="text-lg">{cat.emoji}</span>{cat.label}
+                </button>
+              ))}
+              <button onClick={()=>{topics.current?.close();setIsAiDrawerOpen(true);}} className="flex min-h-14 items-center gap-2 rounded-2xl bg-fuchsia-900 px-3 text-sm font-bold"><Sparkles size={18}/> DR AI</button>
+            </div>
+            <Link href="/original" className="mt-5 flex min-h-14 items-center justify-between rounded-2xl bg-white px-4 font-bold text-zinc-950">Baca DR Original <span>↗</span></Link>
+            <div className="mt-4 flex flex-wrap gap-x-4 text-xs text-zinc-300">
+              {["tentang","kontak","kebijakan-privasi","syarat-ketentuan"].map(p=><Link className="grid min-h-11 place-items-center capitalize" key={p} href={"/"+p}>{p.replace("-"," ")}</Link>)}
+            </div>
+          </div>
+        </dialog>
         {/* Loading Overlay when Switching Category */}
         {isSwitchingFeed && (
           <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/65">
@@ -659,7 +600,7 @@ export function TikTokFeedClient({
                       title={video.title}
                       thumbnailUrl={video.thumbnailUrl}
                       isShort={video.isShort}
-                      isActive={isActive}
+                      isActive={isActive && !choosing}
                       isMuted={isMuted}
                       onToggleMute={handleToggleMute}
                       onDoubleTapLike={() =>

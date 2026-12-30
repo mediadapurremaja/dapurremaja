@@ -366,8 +366,7 @@ function walkYoutubeInitialData(
         title.toLowerCase().includes("#shorts") ||
         durationText === "SHORTS";
 
-      // Skip live streams without duration or ultra-long 2-hour videos when browsing shorts
-      if (title && (durSec === null || durSec <= 1800)) {
+      if (title) {
         const avatarNode =
           (vr.channelThumbnailSupportedRenderers as Record<string, unknown> | undefined)
             ?.channelThumbnailWithLinkRenderer as Record<string, unknown> | undefined;
@@ -595,7 +594,7 @@ export async function searchYouTubeVideos(
   if (!cleanQuery) return [];
   const { shortsOnly = false, category = "fyp", limit = 20 } = options;
 
-  const cacheKey = `${REDIS_NS}:yt:search:v2:${shortsOnly ? "s" : "a"}:${cleanQuery.toLowerCase()}`;
+  const cacheKey = `${REDIS_NS}:yt:search:v3:${shortsOnly ? "s" : "a"}:${cleanQuery.toLowerCase()}`;
   if (redis) {
     try {
       const cached = await redis.get<YouTubeVideoItem[]>(cacheKey);
@@ -621,7 +620,7 @@ export async function searchYouTubeVideos(
 
   // 1. Free public YouTube search (HTML ytInitialData, no API key needed)
   const direct = await searchYouTubeDirect(cleanQuery, { shortsOnly, category });
-  merge(direct);
+  merge(shortsOnly ? direct.filter(v => v.isShort) : direct);
 
   // If fewer shorts found, top-up from general public search and keep short videos only
   if (shortsOnly && results.length < target) {

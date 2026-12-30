@@ -10,9 +10,9 @@ import { buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Jelajah & Cari Video Hiburan YouTube Shorts",
+  title: "Jelajah Video Panjang, Podcast & Shorts",
   description:
-    "Cari jutaan video hiburan, YouTube Shorts, komedi, musik, gaming, kuliner, dan anime favorit langsung di DR (Dapur Remaja — dapurremaja.id).",
+    "Cari video panjang, podcast, YouTube Shorts, komedi, musik, gaming, kuliner, dan anime favorit langsung di DR (Dapur Remaja — dapurremaja.id).",
   path: "/jelajah",
   keywords: [
     "jelajah video DR",
@@ -36,7 +36,8 @@ export default async function JelajahPage({ searchParams }: JelajahPageProps) {
         shortsOnly: false,
         userId: user?.id ?? null,
       })
-    : await getEntertainmentFeed({
+    : await searchEntertainmentVideos({ query: "musik live Indonesia podcast kreator", shortsOnly: false, userId: user?.id ?? null }).catch(() => []);
+  const displayVideos = initialQuery || initialVideos.length ? initialVideos : await getEntertainmentFeed({
         category: "fyp",
         tab: "fyp",
         page: 0,
@@ -47,7 +48,7 @@ export default async function JelajahPage({ searchParams }: JelajahPageProps) {
     initialQuery
       ? `Hasil Pencarian "${initialQuery}" — DR Dapur Remaja`
       : "Jelajah Video Populer — DR Dapur Remaja",
-    initialVideos.slice(0, 12).map((v) => ({
+    displayVideos.slice(0, 12).map((v) => ({
       name: v.title,
       path: `/watch/${v.youtubeId}`,
     }))
@@ -57,11 +58,11 @@ export default async function JelajahPage({ searchParams }: JelajahPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c") }}
       />
       <ExploreSearchClient
         initialQuery={initialQuery}
-        initialVideos={initialVideos}
+        initialVideos={displayVideos}
         initialUser={
           user
             ? {

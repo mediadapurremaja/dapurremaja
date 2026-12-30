@@ -11,24 +11,24 @@ export const metadata: Metadata = buildPageMetadata({
 
 const PACKAGES = [
   {
-    name: "Iklan In-Feed + On-Air DRFM",
+    name: "Konten Sponsor + On-Air DRFM",
     price: "Mulai Rp150.000",
-    tag: "Paling Laris UMKM & Brand Lokal",
+    tag: "Untuk UMKM & Brand Lokal",
     features: [
-      "Iklan tampil di sela feed video pendek DR",
+      "Konten orisinal berlabel Sponsor di luar pemutar YouTube",
       "Disebutkan on-air di segmen hiburan Radio DRFM 107.8 FM",
       "Dibagikan ke kanal komunitas resmi Dapur Remaja",
       "Laporan impresi sederhana",
     ],
   },
   {
-    name: "Banner Direct Ads (Web Zero-CLS)",
+    name: "Banner di DR Original",
     price: "Mulai Rp500.000 / minggu",
     tag: "Cocok untuk Brand & Event Anak Muda",
     features: [
-      "Penempatan strategis di halaman jelajah & profil",
-      "Tampil instan tanpa menggeser tata letak (0 CLS)",
-      "Audiens tertarget usia 16–27 tahun (pelajar & mahasiswa)",
+      "Penempatan di artikel orisinal yang disepakati",
+      "Banner berlabel Iklan dengan ruang khusus",
+      "Topik disesuaikan dengan pembaca dan acara",
       "Laporan jumlah klik & impresi transparan",
     ],
   },

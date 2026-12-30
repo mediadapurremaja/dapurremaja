@@ -126,3 +126,9 @@ body {
   background-color: rgb(129 140 248 / 0.85);
 }
 
+
+@media (prefers-reduced-motion: no-preference) {
+  .dr-topics[open] { animation: dr-enter 200ms ease-out; }
+  @keyframes dr-enter { from {transform: translateX(-100%)} to {transform: translateX(0)} }
+}
+body:has(dialog[open]) { overflow: hidden; }
